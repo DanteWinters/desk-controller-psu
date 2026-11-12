@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "DeskController")(type "KiCad")(uri "${KIPRJMOD}/DeskController.pretty")(options "")(descr "Project footprints"))
+)

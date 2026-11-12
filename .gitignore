@@ -1,0 +1,24 @@
+# KiCad backups, autosaves and lock files
+*-backups/
+_autosave-*
+*.kicad_sch-bak
+*.kicad_pcb-bak
+*.bak
+*.lck
+~*.lck
+\#auto_saved_files\#
+
+# Per-user KiCad state (window layout, visible layers, etc.)
+*.kicad_prl
+fp-info-cache
+.history/
+
+# OS / editor clutter
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/
+
+# Fabrication outputs ARE committed on purpose (fab/), so reviewers can see
+# them without opening KiCad. Regenerate them after any board change.
