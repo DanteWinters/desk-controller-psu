@@ -5,7 +5,7 @@
       "Application": "Pcbnew",
       "Version": "10.0.8"
     },
-    "CreationDate": "2026-11-12T21:16:27+02:00"
+    "CreationDate": "2026-11-24T22:35:38+02:00"
   },
   "GeneralSpecs": {
     "ProjectId": {
@@ -44,8 +44,18 @@
       "FilePolarity": "Positive"
     },
     {
+      "Path": "DeskController-B_Paste.gbp",
+      "FileFunction": "SolderPaste,Bot",
+      "FilePolarity": "Positive"
+    },
+    {
       "Path": "DeskController-F_Silkscreen.gto",
       "FileFunction": "Legend,Top",
+      "FilePolarity": "Positive"
+    },
+    {
+      "Path": "DeskController-B_Silkscreen.gbo",
+      "FileFunction": "Legend,Bot",
       "FilePolarity": "Positive"
     },
     {

@@ -41,9 +41,9 @@
 (symbol "Buck_Module" (pin_names (offset 1.016)) (exclude_from_sim no) (in_bom yes) (on_board yes)
 (property "Reference" "U" (at 0 7.62 0) (effects (font (size 1.27 1.27))))
 (property "Value" "Buck_Module" (at 0 -7.62 0) (effects (font (size 1.27 1.27))))
-(property "Footprint" "DeskController:Buck_Module_WirePads" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Footprint" "DeskController:Buck_LM2596S_ZX-001" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(property "Description" "DC-DC buck module (LM2596/MP1584 style) connected with wire legs" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Description" "LM2596S DC-DC module ZX-001 (43x21mm), output pre-set to 5.0V" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
 (symbol "Buck_Module_0_1" (rectangle (start -7.62 5.08) (end 7.62 -5.08) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "Buck_Module_1_1"
 (pin passive line (at -12.7 2.54 0) (length 5.08) (name "IN+" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27)))))
