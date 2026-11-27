@@ -6,7 +6,10 @@ A single PCB that tidies up the electronics in my desk stand. It distributes 12 
 |---|---|
 | ![Top render](fab/render_top.png) | ![Bottom render](fab/render_bottom.png) |
 
-**Status:** v2 design, not yet built or tested in hardware. ERC and DRC are clean in KiCad 10, with zero unconnected items even when only the bottom copper is counted.
+**Status:** v2.1 design, not yet built or tested in hardware. ERC and DRC are clean in KiCad 10, with zero unconnected items even when only the bottom copper is counted.
+
+### Changes in v2.1
+- The four button jumpers (JP1–JP4) are now **3-pad solder jumpers** on the bottom instead of pin headers. To choose GND or 3V3, bridge the middle pad to one side with a blob of solder.
 
 ### Changes in v2
 - Spare barrel jack removed. Now there are **2 barrel jacks** (USB hub, USB charger) plus **2 screw terminals** (J4, J5) for wiring 12 V directly.
@@ -23,14 +26,14 @@ A single PCB that tidies up the electronics in my desk stand. It distributes 12 
 | **5 V** | LM2596S ZX-001 module (U2), 470 µF bulk cap, power LED, 3× USB-A sockets for the 2 HDMI switches + the USB switch (via USB-A → micro-USB cables). Also feeds the ESP32 VIN. |
 | **ESP32** | DevKit V1 30-pin (2×15, 25.4 mm row spacing) on female headers. The antenna sits over a copper keep-out. |
 | **Switch control** | IO32 / IO33 / IO25 → 220 Ω → PC817 optocoupler → J9 (6-way terminal: C and E for SW1, SW2, SW3), wired across each switch's push button. These GPIOs stay quiet during boot, so the switches don't toggle when the ESP32 resets. |
-| **Buttons** | 4 blocks: button header J12–J15 and jumper header JP1–JP4 (see below). |
+| **Buttons** | 4 blocks: button header J12–J15 and solder jumper JP1–JP4 (see below). |
 | **Expansion** | J10 (1×15) mirrors the ESP32's right-hand pin row for a future touchscreen: SPI `18 SCK · 23 MOSI · 19 MISO · 5 CS`, I²C `21 SDA · 22 SCL`, spare `4 · 16 · 17 · 2 · 15`, GND, 3V3. J11 = 5 V + GND for display power. |
 
 ## Button GPIOs (J12–J15 + JP1–JP4)
 ```
-ESP GPIO ──330Ω── IO ┤button├ COM        JPn:  [3V3] [COM] [GND]
-                                          jumper COM–GND : press = LOW   → use internal pull-UP
-                                          jumper COM–3V3 : press = HIGH  → use internal pull-DOWN
+ESP GPIO ──330Ω── IO ┤button├ COM        JPn (solder jumper, bottom side):  [3V3] [C] [G]
+                                          bridge C–G   : press = LOW   → use internal pull-UP
+                                          bridge C–3V3 : press = HIGH  → use internal pull-DOWN
 ```
 | Block | GPIO |
 |---|---|
@@ -38,6 +41,8 @@ ESP GPIO ──330Ω── IO ┤button├ COM        JPn:  [3V3] [COM] [GND]
 | BTN2 (J13 / JP2) | IO27 |
 | BTN3 (J14 / JP3) | IO14 (pulses briefly at boot; harmless for a button) |
 | BTN4 (J15 / JP4) | IO13 |
+
+JP1–JP4 use KiCad's standard `SolderJumper_3_Open` symbol with a project footprint (`SolderJumper-3_Open_Pad1.5x2.0mm_Gap0.5mm`). KiCad's stock solder-jumper footprints have ~0.25 mm gaps, too fine for laser etching; 0.5 mm etches cleanly and still bridges with a small blob of solder. Pads are labelled on the bottom silkscreen; from the solder side they read 3V3 · C · G. Bridge **only one side**: bridging all three shorts 3V3 to GND.
 
 Each pin can be an input or an output in software. The 330 Ω resistor limits the current to ~10 mA if a pin is set as an output and the button shorts it to the other rail. GPIO34–39 were avoided because they are input-only and have no internal pull-ups.
 
@@ -47,7 +52,7 @@ binary_sensor:
     name: "Desk button 1"
     pin:
       number: GPIO26
-      mode: {input: true, pullup: true}   # JP1 jumper on COM-GND
+      mode: {input: true, pullup: true}   # JP1 bridged C-G
       inverted: true
 ```
 
@@ -63,7 +68,7 @@ binary_sensor:
 ## Manufacturing (home laser-etched, 2-layer)
 Board: 160 × 110 mm. Connectors and the ESP32 socket are through-hole on top; all SMD parts are on the **bottom**.
 
-- **Everything is routed on the bottom copper (B.Cu)**, except one top-layer trace that carries 3V3 to the four jumper headers. That trace uses **5 vias**: one near the ESP32's 3V3 pin and one beside each jumper's 3V3 pin. At home a via is a drilled hole with a short wire soldered on both sides.
+- **Everything is routed on the bottom copper (B.Cu)**, except one top-layer trace that carries 3V3 to the four solder jumpers. That trace uses **5 vias**: one near the ESP32's 3V3 pin and one below each solder jumper's 3V3 pad. At home a via is a drilled hole with a short wire soldered on both sides.
 - The rest of the top copper is an optional ground pour, cleared under the PSU module and AC cord.
 - SMD sizes are hand-solderable: 1206 resistors/LEDs, PC817 in its SMD 4-pin package, electrolytics as 8 mm / 10 mm SMD cans.
 - The 12 V / 5 V power LEDs are on the bottom side, so they shine downward.
@@ -81,7 +86,7 @@ Board: 160 × 110 mm. Connectors and the ESP32 socket are through-hole on top; a
 | J6–J8 | USB-A female, THT right-angle (Molex 67643 footprint) |
 | J10 / J11 | 1×15 / 1×2 male header, 2.54 mm |
 | J12–J15 | 1×2 male header (buttons) |
-| JP1–JP4 | 1×3 male header + jumper shunt |
+| JP1–JP4 | 3-pad solder jumper (copper only, no part) |
 | U1 | ESP32-WROOM-32 DevKit V1, 30-pin, on 2× 1×15 female headers |
 | U2 | LM2596S DC-DC module ZX-001 |
 | U3–U5 | PC817 optocoupler, SMD 4-pin (gull-wing) |

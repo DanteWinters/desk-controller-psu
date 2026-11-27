@@ -145,7 +145,19 @@ def fp_ziptie():
                      ref_xy=(4.5, 4.5), val_xy=(0, 12))
 
 
+def fp_solder_jumper3():
+    # Same idea as KiCad's SolderJumper-3 footprints, but with 0.5mm gaps that a home laser can etch
+    # and that still bridge easily with a solder blob. Pad 2 (C) is the middle pad.
+    pads = ['(pad "%d" smd rect (at %g 0) (size 1.5 2.0) (layers "F.Cu" "F.Mask") (uuid "%s"))' % (n, x, U())
+            for n, x in ((1, -2.0), (2, 0.0), (3, 2.0))]
+    b = pads + [rect(-3.1, -1.35, 3.1, 1.35, "F.SilkS", 0.12), rect(-3.35, -1.6, 3.35, 1.6, "F.CrtYd", 0.05)]
+    return footprint("SolderJumper-3_Open_Pad1.5x2.0mm_Gap0.5mm",
+                     "3-pad solder jumper, open. Bridge pad 2 (middle) to pad 1 or pad 3 with solder. 0.5mm gaps for home etching.",
+                     b, attr="smd", ref_xy=(-4.6, 0), val_xy=(0, 2.5))
+
+
 FOOTPRINTS = {"ESP32_DevKit_V1_30pin_Socket": fp_esp, "Buck_LM2596S_ZX-001": fp_buck,
+              "SolderJumper-3_Open_Pad1.5x2.0mm_Gap0.5mm": fp_solder_jumper3,
               "PSU_WX-DC2405_Standoffs": fp_psu, "ZipTie_Slots": fp_ziptie}
 
 

@@ -85,6 +85,9 @@ board.Add(edge)
 
 
 def resolve(p):
+    if isinstance(p, tuple) and isinstance(p[0], str):   # ("REF.PAD", dx, dy)
+        base = resolve(p[0])
+        return VECTOR2I(base.x + FromMM(p[1]), base.y + FromMM(p[2]))
     if isinstance(p, str):
         ref, num = p.split(".")
         for pad in fps[ref].Pads():
@@ -106,9 +109,9 @@ for net, w, layer, pts in D.TRACKS:
         t.SetLayer(LAYER[layer])
         t.SetNet(N(net))
         board.Add(t)
-for net, (x, y) in D.VIAS:
+for net, pt in D.VIAS:
     v = pcbnew.PCB_VIA(board)
-    v.SetPosition(P(x, y))
+    v.SetPosition(resolve(pt))
     v.SetWidth(FromMM(1.8))
     v.SetDrill(FromMM(0.9))
     v.SetNet(N(net))
@@ -166,6 +169,9 @@ def txt(s, x, y, layer=pcbnew.F_SilkS, size=1.0, angle=0, mirror=False, thick=0.
 
 for s, x, y, size, ang in D.SILK:
     txt(s, x, y, size=size, angle=ang)
+for s, pt, size in getattr(D, "BOTTOM_SILK", []):
+    q = resolve(pt)
+    txt(s, ToMM(q.x) - OX, ToMM(q.y) - OY, layer=pcbnew.B_SilkS, size=size, mirror=True, thick=0.12)
 bt = getattr(D, "BOTTOM_TEXT", None)
 if bt:
     txt(bt[0], bt[1], bt[2], layer=pcbnew.B_Cu, size=2.0, mirror=True, thick=0.4)
