@@ -125,7 +125,7 @@ def poly(z, x1, y1, x2, y2):
         o.Append(P(x, y))
 
 
-for name, layers, (x1, y1, x2, y2) in D.KEEPOUTS:
+for name, layers, (x1, y1, x2, y2), pour_only in D.KEEPOUTS:
     z = pcbnew.ZONE(board)
     z.SetIsRuleArea(True)
     ls = pcbnew.LSET()
@@ -133,15 +133,15 @@ for name, layers, (x1, y1, x2, y2) in D.KEEPOUTS:
         ls.AddLayer(LAYER[l])
     z.SetLayerSet(ls)
     z.SetDoNotAllowZoneFills(True)
-    z.SetDoNotAllowTracks(True)
-    z.SetDoNotAllowVias(True)
+    z.SetDoNotAllowTracks(not pour_only)
+    z.SetDoNotAllowVias(not pour_only)
     z.SetDoNotAllowPads(False)
     z.SetDoNotAllowFootprints(False)
     z.SetZoneName(name)
     poly(z, x1, y1, x2, y2)
     board.Add(z)
 
-for layer in (pcbnew.B_Cu, pcbnew.F_Cu):
+for layer in [LAYER[l] for l in getattr(D, "POUR_LAYERS", ["B", "F"])]:
     z = pcbnew.ZONE(board)
     z.SetLayer(layer)
     z.SetNet(N("GND"))

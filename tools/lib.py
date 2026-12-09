@@ -156,9 +156,33 @@ def fp_solder_jumper3():
                      b, attr="smd", ref_xy=(-4.6, 0), val_xy=(0, 2.5))
 
 
+def fp_barrier2():
+    # 2-position barrier screw terminal, 7.62mm pitch, 12mm deep body, pins 2mm from the back edge,
+    # 1.2 x 0.6mm blade pins -> 1.5mm holes. Wire/screw side is towards -y.
+    b = [tht(1, 0, 0, 3.0, 1.5, "rect"), tht(2, 7.62, 0, 3.0, 1.5),
+         rect(-3.81, -10, 11.43, 2, "F.SilkS", 0.12), rect(-4.06, -10.25, 11.68, 2.25, "F.CrtYd", 0.05),
+         line(3.81, -10, 3.81, 2, "F.SilkS"), user_text("WIRES", 3.81, -8.5, "F.Fab", 0.8)]
+    return footprint("TerminalBlock_Barrier_1x02_P7.62mm",
+                     "Barrier screw terminal, 2 positions, 7.62mm pitch, 12mm body, pins 2mm from back edge, 1.5mm holes",
+                     b, ref_xy=(3.81, 3.5), val_xy=(3.81, -5))
+
+
+def fp_term500(n):
+    # PCB screw terminal (KF301 style), 5.0mm pitch, body N*5+0.38 wide, 7.6mm deep: pin 3.4mm from the wire face,
+    # 4.2mm from the back. 0.8mm pins -> 1.3mm holes. Wire side is towards -y.
+    w = (n - 1) * 5.0
+    b = [tht(i + 1, 5.0 * i, 0, 2.4, 1.3, "rect" if i == 0 else "circle") for i in range(n)]
+    b += [rect(-2.69, -3.4, w + 2.69, 4.2, "F.SilkS", 0.12), rect(-2.94, -3.65, w + 2.94, 4.45, "F.CrtYd", 0.05),
+          user_text("WIRES", w / 2, -2.6, "F.Fab", 0.6)]
+    return footprint("TerminalBlock_1x%02d_P5.00mm" % n,
+                     "Screw terminal, %d positions, 5.0mm pitch, 7.6mm deep body, pin 3.4mm from wire face, 1.3mm holes" % n,
+                     b, ref_xy=(w / 2, -2.3), val_xy=(w / 2, -4.6))
+
+
 FOOTPRINTS = {"ESP32_DevKit_V1_30pin_Socket": fp_esp, "Buck_LM2596S_ZX-001": fp_buck,
               "SolderJumper-3_Open_Pad1.5x2.0mm_Gap0.5mm": fp_solder_jumper3,
-              "PSU_WX-DC2405_Standoffs": fp_psu, "ZipTie_Slots": fp_ziptie}
+              "TerminalBlock_Barrier_1x02_P7.62mm": fp_barrier2,
+              "TerminalBlock_1x02_P5.00mm": lambda: fp_term500(2)}
 
 
 def write_all():
